@@ -10,7 +10,7 @@ Export/Import .zip backup.
 - Repo: https://github.com/bibek-maharjan/clothes-app (Pages from `main`, root)
 - GitHub account: **bibek-maharjan** only.
 - **Deploy only when the user asks.** Bump `VERSION` in `sw.js` on every change
-  (now `clothes-v20`).
+  (now `clothes-v21`).
 
 ## Update history
 
@@ -124,6 +124,10 @@ Export/Import .zip backup.
   Container, already in edit mode; ✎ Edit and Clear all are hidden and the
   button says **Done**. The normal Filters button calls `openFilters(false)`.
   Tested headless. Deployed.
+
+- v21: the editor's button row (Delete / Duplicate / Cancel / Save) is
+  `position: sticky` at the bottom of the dialog, so Save is always visible
+  without scrolling past every field. Tested headless at 360px. Deployed.
 
 ## Decisions (from the user, Nov 2026)
 
