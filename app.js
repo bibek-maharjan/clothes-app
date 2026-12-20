@@ -694,13 +694,35 @@ const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 // Values to offer: used ones (most used first), then seeds, then anything just typed.
 function choices(p) {
   const out = mostUsed(items.flatMap(i => list(i[p.key])));
-  for (const v of [...(p.seed ?? []), ...picked[p.key]]) {
+  for (const v of [...(p.seed ?? []).filter(s => !isHidden(p.key, s)), ...picked[p.key]]) {
     if (!out.some(o => same(o, v))) out.push(v);
   }
   return out;
 }
 
+// Seed values the user removed from the editor (so they don't come back).
+let hidden = JSON.parse(localStorage.getItem('clothes-hidden') ?? '[]');
+const isHidden = (key, v) => hidden.some(h => h.key === key && same(h.v, v));
+function setHidden(key, v, on) {
+  hidden = hidden.filter(h => !(h.key === key && same(h.v, v)));
+  if (on) hidden.push({ key, v });
+  localStorage.setItem('clothes-hidden', JSON.stringify(hidden));
+}
+
+// ✎ on a field's label: tapping its chips removes them instead of choosing them.
+const pickEditing = new Set();
+
+async function removeValue(p, v) {
+  const n = usersOf(p.key, v).length;
+  if (n && !confirm(`${n} item${n === 1 ? ' uses' : 's use'} "${v}". Remove it from ${n === 1 ? 'it' : 'them'}? The items stay.`)) return;
+  picked[p.key] = picked[p.key].filter(x => !same(x, v));
+  if (n) await changeValue(p.key, v, '');
+  if ((p.seed ?? []).some(s => same(s, v))) setHidden(p.key, v, true);
+  renderPick(p);
+}
+
 function choose(p, value, on) {
+  if (on && isHidden(p.key, value)) setHidden(p.key, value, false);
   const rest = picked[p.key].filter(v => !same(v, value));
   picked[p.key] = on ? (p.multi ? [...rest, value] : [value]) : rest;
   renderPick(p);
@@ -736,7 +758,13 @@ function renderPick(p) {
     b.className = isOn(v) ? 'on' : '';
     b.setAttribute('aria-pressed', isOn(v));
     colorPill(b, p.key, v);
-    b.onclick = () => choose(p, v, !isOn(v));
+    if (pickEditing.has(p.key)) {
+      b.classList.remove('on');
+      b.classList.add('removing');
+      b.removeAttribute('aria-pressed');
+      b.setAttribute('aria-label', `Remove ${v}`);
+      b.onclick = () => removeValue(p, v);
+    } else b.onclick = () => choose(p, v, !isOn(v));
     return b;
   });
   // "+ add": pick the value with that exact name, or add it as new.
@@ -847,7 +875,13 @@ $('#picks').replaceChildren(...PICKS.map(p => {
   const el = document.createElement('div');
   el.className = 'pick';
   el.id = `pick-${p.key}`;
-  el.innerHTML = `<div class="label">${p.label}${p.multi ? ' (one or more)' : ''}</div><div class="chips"></div>`;
+  el.innerHTML = `<div class="label"><span>${p.label}${p.multi ? ' (one or more)' : ''}</span><button type="button" class="editPick" aria-label="Remove ${p.label} values">✎</button></div><div class="chips"></div>`;
+  el.querySelector('.editPick').onclick = e => {
+    const on = !pickEditing.has(p.key);
+    pickEditing[on ? 'add' : 'delete'](p.key);
+    e.currentTarget.classList.toggle('on', on);
+    renderPick(p);
+  };
   return el;
 }));
 
@@ -901,6 +935,8 @@ async function openEditor(item) {
   f.reset();
   f.title.value = item?.name ?? '';
   f.price.value = item?.price ?? '';
+  pickEditing.clear();
+  document.querySelectorAll('.editPick.on').forEach(b => b.classList.remove('on'));
   for (const p of PICKS) {
     picked[p.key] = [...list(item?.[p.key])];
     renderPick(p);

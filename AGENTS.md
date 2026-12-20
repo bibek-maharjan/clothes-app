@@ -10,7 +10,7 @@ Export/Import .zip backup.
 - Repo: https://github.com/bibek-maharjan/clothes-app (Pages from `main`, root)
 - GitHub account: **bibek-maharjan** only.
 - **Deploy only when the user asks.** Bump `VERSION` in `sw.js` on every change
-  (now `clothes-v21`).
+  (now `clothes-v22`).
 
 ## Update history
 
@@ -128,6 +128,13 @@ Export/Import .zip backup.
 - v21: the editor's button row (Delete / Duplicate / Cancel / Save) is
   `position: sticky` at the bottom of the dialog, so Save is always visible
   without scrolling past every field. Tested headless at 360px. Deployed.
+
+- v22: remove values from the editor. Each field's label has a **✎** button
+  (`.editPick`, `pickEditing`); while on, its chips show a red ✕ and tapping one
+  calls `removeValue()`. Not used by any item: removed at once. Used: `confirm`
+  with the count, then `changeValue(key, v, '')` (items stay). Removed seeds go
+  in localStorage `clothes-hidden` (`isHidden()`/`setHidden()`) so they don't
+  return; typing the value again un-hides it. Tested headless (seed removal).
 
 ## Decisions (from the user, Nov 2026)
 

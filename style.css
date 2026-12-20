@@ -190,6 +190,11 @@ dialog::backdrop { background: #000a; }
 .chips input { width: 116px; background: transparent; border-style: dashed; }
 .chips input:focus { outline: none; border-style: solid; border-color: #1f9e8f; }
 .chips button[hidden] { display: none; }
+.pick > .label { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0; }
+.editPick { background: transparent; border: 1px solid #444; border-radius: 14px; color: #aaa; padding: 2px 10px; font-size: 14px; }
+.editPick.on { background: #1f9e8f; border-color: #1f9e8f; color: #fff; }
+.chips button.removing { border: 1px dashed #c45; }
+.chips button.removing::after { content: ' ✕'; color: #f88; }
 .chips button.add { background: transparent; border: 1px dashed #1f9e8f; color: #7ee2d4; }
 #valueEdit[open] { display: flex; flex-direction: column; gap: 10px; }
 #editValues.on { background: #1f9e8f; border-color: #1f9e8f; }
